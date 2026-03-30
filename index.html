@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#EFF6FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <title>BilimAI — Образовательный портал РК</title>
+  <meta name="description" content="Платформа для казахстанских школьников: портфолио достижений, ИИ-наставник и проверка домашних заданий." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">B</div>
+        <span class="logo-text">BilimAI</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Свернуть меню">&#10094;</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-link student-only active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Главная</span>
+      </a>
+      <a href="#" class="nav-link teacher-only" data-page="teacher-dashboard" id="nav-teacher-dashboard">
+        <span class="nav-icon">🎓</span>
+        <span class="nav-label">Панель Учителя</span>
+      </a>
+      <a href="#" class="nav-link teacher-only" data-page="received-hw" id="nav-received-hw">
+        <span class="nav-icon">📥</span>
+        <span class="nav-label">Полученные ДЗ</span>
+      </a>
+      <a href="#" class="nav-link" data-page="portfolio" id="nav-portfolio">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-label">Портфолио</span>
+      </a>
+      <a href="#" class="nav-link" data-page="mentor" id="nav-mentor">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-label">ИИ-Помощник</span>
+      </a>
+      <a href="#" class="nav-link student-only" data-page="homework" id="nav-homework">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">Отправка ДЗ</span>
+      </a>
+      <a href="#" class="nav-link student-only" data-page="hw-history" id="nav-hw-history">
+        <span class="nav-icon">🗂️</span>
+        <span class="nav-label">История ДЗ</span>
+      </a>
+
+      <a href="#" class="nav-link" data-page="settings" id="nav-settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Настройки</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-user" id="sidebarUser">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarUserName">Не указан</div>
+        <div class="user-class" id="sidebarUserClass">Класс —</div>
+        <div class="user-coins-badge student-only">🪙 <span id="sidebarUserCoins">0</span></div>
+      </div>
+      <button id="logoutBtn" class="logout-btn" title="Выйти">🚪</button>
+    </div>
+  </aside>
+
+  <!-- Auth Screen -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-container">
+      <div class="auth-card" id="loginCard">
+        <h2>Войти в BilimAI</h2>
+        <p class="auth-subtitle">Добро пожаловать обратно!</p>
+        <form id="loginForm" class="hw-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="logEmail" class="form-control" required placeholder="name@example.com">
+          </div>
+          <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" id="logPass" class="form-control" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        </form>
+        <div class="auth-switch">Нет аккаунта? <a href="#" id="toggleToReg">Зарегистрироваться</a></div>
+      </div>
+
+      <div class="auth-card hidden" id="registerCard">
+        <h2>Регистрация</h2>
+        <p class="auth-subtitle">Создайте аккаунт в BilimAI</p>
+        <form id="registerForm" class="hw-form">
+          <div class="form-group">
+            <label>ФИО</label>
+            <input type="text" id="regName" class="form-control" required placeholder="Иванов Иван">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="regEmail" class="form-control" required placeholder="name@example.com">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Роль</label>
+              <select id="regRole" class="form-control" required>
+                <option value="student">Ученик</option>
+                <option value="teacher">Учитель</option>
+              </select>
+            </div>
+            <div class="form-group" id="regClassGroup">
+              <label>Класс</label>
+              <input type="text" id="regClass" class="form-control" placeholder="10 А">
+            </div>
+          </div>
+          <div class="form-group" id="regInviteGroup" style="display:none">
+            <label>Код доступа (только для учителей)</label>
+            <input type="text" id="regInvite" class="form-control" placeholder="Введите секретный код">
+          </div>
+          <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" id="regPass" class="form-control" required minlength="6" placeholder="Минимум 6 символов">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Создать аккаунт</button>
+        </form>
+        <div class="auth-switch">Уже есть аккаунт? <a href="#" id="toggleToLog">Войти</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Main content -->
+  <main class="main-content" id="mainContent">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Открыть меню">☰</button>
+      <div class="page-title" id="pageTitle">Главная</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="addAchievementBtnTop">+ Достижение</button>
+      </div>
+    </header>
+
+    <!-- ==================== DASHBOARD PAGE ==================== -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Добро пожаловать! 👋</h1>
+        <p class="page-subtitle" id="dashWelcome">Ваша образовательная панель</p>
+      </div>
+
+      <!-- Summary Section -->
+      <div class="card summary-card" style="margin-bottom: 24px; border-left: 4px solid var(--primary); background: linear-gradient(to right, var(--primary-bg), var(--surface));">
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+          <div style="font-size: 24px;">✨</div>
+          <div>
+            <h3 style="margin-bottom: 8px; font-size: 16px; font-weight: 700;">Портрет ученика (Summary)</h3>
+            <p style="font-size: 14px; line-height: 1.6; color: var(--text-secondary);">
+              Место для краткого анализа профиля ученика, его интересов и сильных сторон.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages from Teacher -->
+      <div id="studentMessages" style="margin-bottom: 24px;"></div>
+
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card stat-blue">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">Всего достижений</div>
+          </div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statRepublic">0</div>
+            <div class="stat-label">Республиканских</div>
+          </div>
+        </div>
+        <div class="stat-card stat-purple">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statHW">0</div>
+            <div class="stat-label">ДЗ проверено</div>
+          </div>
+        </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statAvgScore">—</div>
+            <div class="stat-label">Средний балл ДЗ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Chart -->
+        <div class="card chart-card">
+          <div class="card-header">
+            <h2>Достижения по категориям</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+            <div class="chart-legend" id="chartLegend"></div>
+          </div>
+        </div>
+
+        <!-- Deadlines -->
+        <div class="card deadlines-card">
+          <div class="card-header">
+            <h2>📅 Ближайшие олимпиады</h2>
+          </div>
+          <div class="deadlines-list" id="deadlinesList"></div>
+        </div>
+      </div>
+
+      <!-- Recent achievements -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Последние достижения</h2>
+          <a href="#" class="card-link" data-page="portfolio">Все →</a>
+        </div>
+        <div class="achievements-mini-list" id="recentAchievements">
+          <div class="empty-state">Добавьте первое достижение!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TEACHER DASHBOARD PAGE ==================== -->
+    <section class="page teacher-only" id="page-teacher-dashboard">
+      <div class="page-header">
+        <h1>Панель Учителя 🎓</h1>
+        <p class="page-subtitle" id="tdashWelcome">Обзор вашей деятельности</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-orange">
+          <div class="stat-icon">🚩</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTAppeals">0</div>
+            <div class="stat-label">Апелляции</div>
+          </div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotalHWs">0</div>
+            <div class="stat-label">Всего работ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RECEIVED HOMEWORK PAGE ==================== -->
+    <section class="page teacher-only" id="page-received-hw">
+      <div class="page-header">
+        <h1>Полученные ДЗ 📥</h1>
+        <p class="page-subtitle">Работы учеников, ожидающие вашей проверки</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Работы учеников на проверке</h2>
+        </div>
+        <div class="teacher-hw-list" id="teacherHWList">
+          <div class="empty-state">Нет новых работ для проверки 📫</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PORTFOLIO PAGE ==================== -->
+    <section class="page" id="page-portfolio">
+      <div class="page-header">
+        <h1>Портфолио достижений 🏆</h1>
+        <div class="topbar-actions">
+           <button class="btn btn-outline student-only" id="verifyPortfolioBtn">🔗 Верификация</button>
+           <button class="btn btn-outline student-only" id="predictGrantBtn">🤖 Мои шансы на грант</button>
+           <button class="btn btn-primary" id="addAchievementBtn">+ Добавить достижение</button>
+        </div>
+      </div>
+
+      <!-- AI Prediction Result -->
+      <div id="grantPredictionResult" class="card hidden" style="margin-bottom: 24px; border-left: 4px solid var(--purple); background: var(--purple-bg);">
+         <div style="display: flex; align-items: flex-start; gap: 16px;">
+            <div style="font-size: 24px;">🔮</div>
+            <div id="grantPredictionContent">
+               <h3 style="margin-bottom: 8px; font-size: 16px; font-weight: 700;">Анализ шансов на грант</h3>
+               <p style="font-size: 14px; line-height: 1.6; color: var(--text-secondary);">ИИ анализирует ваше портфолио...</p>
+            </div>
+         </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div class="filter-group">
+          <label>Учебный год:</label>
+          <select id="filterYear" class="filter-select">
+            <option value="all">Все годы</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Класс:</label>
+          <select id="filterClass" class="filter-select">
+            <option value="all">Все классы</option>
+            <option value="5">5 класс</option>
+            <option value="6">6 класс</option>
+            <option value="7">7 класс</option>
+            <option value="8">8 класс</option>
+            <option value="9">9 класс</option>
+            <option value="10">10 класс</option>
+            <option value="11">11 класс</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Категория:</label>
+          <select id="filterCategory" class="filter-select">
+            <option value="all">Все категории</option>
+            <option value="Олимпиада">Олимпиада</option>
+            <option value="Проект">Проект</option>
+            <option value="Языки">Языки</option>
+            <option value="Спорт">Спорт</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Уровень:</label>
+          <select id="filterLevel" class="filter-select">
+            <option value="all">Все уровни</option>
+            <option value="Школьный">Школьный</option>
+            <option value="Городской">Городской</option>
+            <option value="Областной">Областной</option>
+            <option value="Республиканский">Республиканский</option>
+            <option value="Международный">Международный</option>
+          </select>
+        </div>
+        <input type="search" id="filterSearch" class="filter-search" placeholder="🔍 Поиск..." />
+      </div>
+
+      <div class="achievements-grid" id="achievementsGrid">
+        <div class="empty-state full-width">
+          <div class="empty-icon">🏆</div>
+          <p>У вас пока нет достижений.<br/>Нажмите «Добавить достижение», чтобы начать!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AI MENTOR PAGE ==================== -->
+    <section class="page" id="page-mentor">
+      <div class="page-header">
+        <h1>ИИ-Наставник 🤖</h1>
+        <p class="page-subtitle">Эксперт по образованию Казахстана. Анализирует ваше портфолио и помогает двигаться к гранту!</p>
+      </div>
+
+      <div class="mentor-layout">
+        <div class="chat-container card">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-message assistant">
+              <div class="message-avatar">🤖</div>
+              <div class="message-bubble">
+                <p>Сәлем! Я ваш ИИ-Наставник по образованию Казахстана. 🇰🇿</p>
+                <p>Я могу анализировать ваше портфолио достижений и подсказывать, что нужно для получения гранта. Также помогу разобраться в учёбе методом Сократа — наводящими вопросами, а не готовыми ответами.</p>
+                <p>С чего начнём?</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <div class="quick-prompts" id="quickPrompts">
+              <button class="quick-btn" data-prompt="Проанализируй моё портфолио и скажи, каких достижений не хватает для гранта">📊 Анализ портфолио</button>
+              <button class="quick-btn" data-prompt="Какие олимпиады мне подходят в этом году?">🏆 Олимпиады</button>
+              <button class="quick-btn" data-prompt="Как подготовиться к ЕНТ?">📚 Подготовка к ЕНТ</button>
+            </div>
+            <div class="chat-input-row">
+              <textarea class="chat-input" id="chatInput" placeholder="Задайте вопрос..." rows="1"></textarea>
+              <button class="chat-send-btn" id="chatSendBtn" aria-label="Отправить">➤</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mentor-sidebar">
+          <div class="card portfolio-summary">
+            <h3>📋 Ваше портфолио</h3>
+            <div id="mentorPortfolioSummary">
+              <p class="text-muted">Достижения не найдены</p>
+            </div>
+          </div>
+          <div class="card grant-tips">
+            <h3>💡 Советы по гранту</h3>
+            <div id="grantTips">
+              <p class="text-muted">Добавьте достижения, чтобы получить советы</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOMEWORK PAGE ==================== -->
+    <section class="page" id="page-homework">
+      <div class="page-header">
+        <h1>Отправка ДЗ 📤</h1>
+        <p class="page-subtitle">Загрузите фото домашней работы и отправьте учителю на проверку!</p>
+      </div>
+
+      <div class="homework-layout" style="display:flex; justify-content:center;">
+        <!-- Upload Form -->
+        <div class="card hw-upload-card" style="max-width: 600px; width: 100%;">
+          <h2>Форма отправки</h2>
+          <div class="hw-form">
+            <div class="form-group">
+              <label for="hwSubject">Предмет</label>
+              <select id="hwSubject" class="form-control">
+                <option value="">Выберите предмет...</option>
+                <option>Математика</option>
+                <option>Алгебра</option>
+                <option>Геометрия</option>
+                <option>Физика</option>
+                <option>Химия</option>
+                <option>Биология</option>
+                <option>История Казахстана</option>
+                <option>Всемирная история</option>
+                <option>Русский язык</option>
+                <option>Русская литература</option>
+                <option>Казахский язык</option>
+                <option>Казахская литература</option>
+                <option>Английский язык</option>
+                <option>География</option>
+                <option>Информатика</option>
+                <option>Другое</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="hwTopic">Тема урока</label>
+              <input type="text" id="hwTopic" class="form-control" placeholder="Например: Квадратные уравнения" />
+            </div>
+            <div class="form-group">
+              <label for="hwTeacher">Кому отправить (Учитель)</label>
+              <select id="hwTeacher" class="form-control" required>
+                <option value="">Загрузка учителей...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="hwGradeScale">Система оценивания</label>
+              <select id="hwGradeScale" class="form-control">
+                <option value="5">5-балльная (1–5)</option>
+                <option value="10">10-балльная (1–10)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Фото / скан работы</label>
+              <div class="file-drop-zone" id="hwDropZone">
+                <input type="file" id="hwFileInput" accept="image/*" hidden />
+                <div class="drop-zone-content" id="dropZoneContent">
+                  <div class="drop-icon">📷</div>
+                  <p>Перетащите фото сюда или нажмите для выбора</p>
+                  <span class="drop-hint">JPG, PNG, WEBP до 10 МБ</span>
+                </div>
+                <img id="hwPreview" class="hw-preview hidden" alt="Превью работы" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="hwSubmitBtn">📤 Отправить учителю</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOMEWORK HISTORY PAGE ==================== -->
+    <section class="page" id="page-hw-history">
+      <div class="page-header">
+        <h1>История ДЗ 🗂️</h1>
+        <p class="page-subtitle">Ваши ранее отправленные и проверенные работы</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar" style="margin-bottom: 24px;">
+        <div class="filter-group">
+          <label>Предмет:</label>
+          <select id="filterHwSubject" class="filter-select">
+            <option value="all">Все предметы</option>
+            <option>Математика</option>
+            <option>Алгебра</option>
+            <option>Геометрия</option>
+            <option>Физика</option>
+            <option>Химия</option>
+            <option>Биология</option>
+            <option>Языки</option>
+            <option>История</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Статус:</label>
+          <select id="filterHwStatus" class="filter-select">
+            <option value="all">Все</option>
+            <option value="Новое">Ожидают проверки</option>
+            <option value="Teacher_Verified">Проверены</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">
+          <h2>Список работ</h2>
+          <span class="badge" id="hwHistoryCount">0</span>
+        </div>
+        <div id="hwHistoryList">
+          <div class="empty-state">
+            <div class="empty-icon">📂</div>
+            <p>Пока нет работ</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="hwResult" class="card hidden result-card">
+         <div class="result-header">
+           <div class="result-score">
+             <span class="score-number" id="resultScore">?</span><span class="score-max" id="resultScoreMax">/5</span>
+           </div>
+           <div class="result-meta">
+             <h3 class="result-title" id="resultSubject">Математика</h3>
+             <span class="result-topic" id="resultTopic">Тема не указана</span>
+           </div>
+           <button class="btn btn-primary" id="hwAppealBtn">🚩 Апелляция</button>
+         </div>
+         <div class="result-body">
+           <div class="result-section">
+             <h4>💬 Комментарий ИИ-Наставника</h4>
+             <p id="resultComment" class="comment-text"></p>
+           </div>
+           <div class="result-section">
+             <h4>💡 Совет для ученика</h4>
+             <p id="resultAdvice" class="advice-text"></p>
+             <button class="btn btn-outline btn-sm advice-chat-btn" onclick="askAiAboutAdvice()">Разобрать тему с ИИ →</button>
+           </div>
+           <div class="result-section ocr-section">
+             <h4 class="ocr-toggle" onclick="this.nextElementSibling.classList.toggle('expanded')">Распознанный текст решения <span>▼</span></h4>
+             <div class="ocr-content">
+               <pre id="resultOCR" style="margin:0; font-family:var(--font-mono); font-size:13px; color:var(--text-secondary); white-space:pre-wrap;"></pre>
+             </div>
+           </div>
+         </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS PAGE ==================== -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <h1>Настройки ⚙️</h1>
+      </div>
+
+      <div class="settings-grid">
+        <div class="card">
+          <h2>👤 Профиль ученика</h2>
+          <div class="hw-form">
+            <div class="form-group">
+              <label for="settingName">ФИО</label>
+              <input type="text" id="settingName" class="form-control" placeholder="Иванов Иван Иванович" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="settingClass">Класс</label>
+                <select id="settingClass" class="form-control">
+                  <option value="">—</option>
+                  <option>1</option><option>2</option><option>3</option><option>4</option>
+                  <option>5</option><option>6</option><option>7</option><option>8</option>
+                  <option>9</option><option>10</option><option>11</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="settingCity">Город</label>
+                <input type="text" id="settingCity" class="form-control" placeholder="Алматы" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="settingSchool">Школа</label>
+              <input type="text" id="settingSchool" class="form-control" placeholder="Школа № 1" />
+            </div>
+            <button class="btn btn-primary" id="saveProfileBtn">Сохранить профиль</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🔑 Настройки API</h2>
+          <p class="text-muted" style="margin-bottom: 16px;">Ваш ключ будет храниться локально. Вы можете найти его в личном кабинете <a href="https://llm.alem.ai/" target="_blank">Alem Plus</a>.</p>
+          <div class="hw-form">
+            <div class="form-group">
+              <label for="settingApiKey">Alem API Key (DeepSeek / OCR)</label>
+              <input type="password" id="settingApiKey" class="form-control" placeholder="sk-..." />
+            </div>
+            <div class="form-group">
+              <label for="settingChatKey">Chat AI API Key (AlemLLM / Mentor)</label>
+              <input type="password" id="settingChatKey" class="form-control" placeholder="sk-..." />
+            </div>
+            <button class="btn btn-primary" id="saveApiKeyBtn">Сохранить API ключи</button>
+          </div>
+        </div>
+
+
+
+        <div class="card danger-zone">
+          <h2>⚠️ Управление данными</h2>
+          <p class="text-muted">Все данные хранятся локально в вашем браузере.</p>
+          <div class="btn-group">
+            <button class="btn btn-outline" id="exportDataBtn">📥 Экспорт данных</button>
+            <button class="btn btn-danger" id="clearDataBtn">🗑️ Очистить все данные</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: Add Achievement ==================== -->
+  <div class="modal-overlay hidden" id="modalAchievement">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalAchTitle">
+      <div class="modal-header">
+        <h2 id="modalAchTitle">Добавить достижение</h2>
+        <button class="modal-close" id="closeAchModal" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="hw-form">
+          <div class="form-group">
+            <label for="achTitle">Заголовок *</label>
+            <input type="text" id="achTitle" class="form-control" placeholder="Олимпиада Дарын по математике" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="achCategory">Категория *</label>
+              <select id="achCategory" class="form-control" required>
+                <option value="">Выберите...</option>
+                <option>Олимпиада</option>
+                <option>Проект</option>
+                <option>Языки</option>
+                <option>Спорт</option>
+                <option>Другое</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="achLevel">Уровень *</label>
+              <select id="achLevel" class="form-control" required>
+                <option value="">Выберите...</option>
+                <option>Школьный</option>
+                <option>Городской</option>
+                <option>Областной</option>
+                <option>Республиканский</option>
+                <option>Международный</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="achYear">Учебный год *</label>
+              <select id="achYear" class="form-control" required>
+                <option value="">Выберите...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="achClass">Класс</label>
+              <select id="achClass" class="form-control">
+                <option value="">—</option>
+                <option>5</option><option>6</option><option>7</option>
+                <option>8</option><option>9</option><option>10</option><option>11</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="achPlace">Место / Результат</label>
+            <input type="text" id="achPlace" class="form-control" placeholder="1 место, Лауреат, Участник..." />
+          </div>
+          <div class="form-group">
+            <label for="achSkills">Описание полученных навыков</label>
+            <textarea id="achSkills" class="form-control" rows="3" placeholder="Развил навыки математического мышления..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Диплом / Сертификат (фото)</label>
+            <div class="file-drop-zone compact" id="achDropZone">
+              <input type="file" id="achFileInput" accept="image/*,.pdf" hidden />
+              <div class="drop-zone-content" id="achDropContent">
+                <span>📎 Прикрепить файл</span>
+              </div>
+              <img id="achPreview" class="hw-preview hidden" alt="Превью" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelAchModal">Отмена</button>
+        <button class="btn btn-primary" id="saveAchievementBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: View Achievement ==================== -->
+  <div class="modal-overlay hidden" id="modalViewAchievement">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="viewAchTitle">—</h2>
+        <button class="modal-close" id="closeViewAchModal" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" id="viewAchBody">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm" id="deleteAchBtn">🗑️ Удалить</button>
+        <button class="btn btn-outline" id="closeViewAchBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QR Verification ==================== -->
+  <div class="modal-overlay hidden" id="modalVerify">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>Верификация портфолио</h2>
+        <button class="modal-close" id="closeVerifyModal" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <p style="margin-bottom: 16px; font-size: 14px; color: var(--text-secondary);">
+          Ваше портфолио получило уникальный QR-код для проверки подлинности вузами.
+        </p>
+        <div id="qrContainer" style="background: #fff; padding: 16px; display: inline-block; border-radius: 8px; margin-bottom: 16px;">
+           <img id="qrImage" src="" alt="QR Code" style="width: 150px; height: 150px;" />
+        </div>
+        <div id="verifyUrl" style="font-size: 12px; color: var(--primary); word-break: break-all; margin-top: 8px; font-family: monospace;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-block" id="closeVerifyBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-spinner">
+      <div class="spinner"></div>
+      <p id="loadingText">ИИ анализирует...</p>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="#" class="nav-link student-only active" data-page="dashboard">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Главная</span>
+    </a>
+    <a href="#" class="nav-link teacher-only" data-page="teacher-dashboard">
+      <span class="nav-icon">🎓</span>
+      <span class="nav-label">Панель</span>
+    </a>
+    <a href="#" class="nav-link teacher-only" data-page="received-hw">
+      <span class="nav-icon">📥</span>
+      <span class="nav-label">Полученные</span>
+    </a>
+    <a href="#" class="nav-link" data-page="portfolio">
+      <span class="nav-icon">🏆</span>
+      <span class="nav-label">Награды</span>
+    </a>
+    <a href="#" class="nav-link" data-page="mentor">
+      <span class="nav-icon">🤖</span>
+      <span class="nav-label">ИИ</span>
+    </a>
+    <a href="#" class="nav-link student-only" data-page="homework">
+      <span class="nav-icon">📤</span>
+      <span class="nav-label">Отправка ДЗ</span>
+    </a>
+    <a href="#" class="nav-link student-only" data-page="hw-history">
+      <span class="nav-icon">🗂️</span>
+      <span class="nav-label">История ДЗ</span>
+    </a>
+    <a href="#" class="nav-link" data-page="settings">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Профиль</span>
+    </a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
